@@ -46,6 +46,10 @@ class MainWindow(QMainWindow):
     def _setup_ui(self):
         """Στήνει το κεντρικό UI"""
         
+        # Import το node canvas
+        from src.ui.node_canvas import NodeCanvas
+        from src.nodes.input import ImageDropNode
+        
         # Το central widget είναι το κύριο περιεχόμενο
         central = QWidget()
         self.setCentralWidget(central)
@@ -53,21 +57,15 @@ class MainWindow(QMainWindow):
         # Layout = πώς τοποθετούνται τα widgets μέσα
         # QVBoxLayout = vertical (πάνω προς κάτω)
         layout = QVBoxLayout(central)
+        layout.setContentsMargins(0, 0, 0, 0)  # Χωρίς περιθώρια
         
-        # Προσωρινό placeholder - θα γίνει το node canvas
-        placeholder = QLabel("🎨 Node Canvas θα μπει εδώ!")
-        placeholder.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        placeholder.setStyleSheet("""
-            QLabel {
-                font-size: 24px;
-                color: #666;
-                background-color: #1a1a2e;
-                border: 2px dashed #333;
-                border-radius: 10px;
-                padding: 50px;
-            }
-        """)
-        layout.addWidget(placeholder)
+        # Το Node Canvas - το heart of the app!
+        self.canvas = NodeCanvas()
+        layout.addWidget(self.canvas)
+        
+        # Προσθέτουμε ένα demo node για να δούμε ότι δουλεύει
+        demo_node = ImageDropNode()
+        self.canvas.add_node(demo_node, 100, 100)
     
     def _setup_menubar(self):
         """Στήνει το menu bar"""
