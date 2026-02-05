@@ -48,7 +48,6 @@ class MainWindow(QMainWindow):
         
         # Import το node canvas
         from src.ui.node_canvas import NodeCanvas
-        from src.nodes.input import ImageDropNode
         
         # Το central widget είναι το κύριο περιεχόμενο
         central = QWidget()
@@ -63,9 +62,7 @@ class MainWindow(QMainWindow):
         self.canvas = NodeCanvas()
         layout.addWidget(self.canvas)
         
-        # Προσθέτουμε ένα demo node για να δούμε ότι δουλεύει
-        demo_node = ImageDropNode()
-        self.canvas.add_node(demo_node, 100, 100)
+        # Χωρίς demo node - ο χρήστης προσθέτει με right-click!
     
     def _setup_menubar(self):
         """Στήνει το menu bar"""

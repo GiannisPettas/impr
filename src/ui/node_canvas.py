@@ -47,13 +47,13 @@ class NodeWidget(QGraphicsRectItem):
     - Output ports (δεξιά)
     """
     
-    # Χρώματα ανά κατηγορία
+    # Χρώματα ανά κατηγορία (lowercase!)
     CATEGORY_COLORS = {
-        "Input": QColor("#4a9f4a"),      # Πράσινο
-        "Filter": QColor("#4a4a9f"),     # Μπλε
-        "Condition": QColor("#9f9f4a"),  # Κίτρινο
-        "Output": QColor("#9f4a4a"),     # Κόκκινο
-        "General": QColor("#6a6a6a"),    # Γκρι
+        "input": QColor("#4a9f4a"),      # Πράσινο
+        "filter": QColor("#4a4a9f"),     # Μπλε
+        "condition": QColor("#9f9f4a"),  # Κίτρινο
+        "output": QColor("#9f4a4a"),     # Κόκκινο
+        "general": QColor("#6a6a6a"),    # Γκρι (default)
     }
     
     # Διαστάσεις
@@ -83,12 +83,12 @@ class NodeWidget(QGraphicsRectItem):
         self.setFlag(QGraphicsRectItem.GraphicsItemFlag.ItemSendsGeometryChanges)
         
         # Styling
-        color = self.CATEGORY_COLORS.get(node.category, self.CATEGORY_COLORS["General"])
+        color = self.CATEGORY_COLORS.get(node.category, self.CATEGORY_COLORS["general"])
         self.setBrush(QBrush(QColor("#2d2d3d")))  # Body color
         self.setPen(QPen(color, 2))  # Border
         
-        # Header
-        self._create_header(node.name, color)
+        # Header - χρησιμοποιούμε ui_name για display
+        self._create_header(node.ui_name, color)
         
         # Ports
         self.port_items = {}  # port_name -> QGraphicsEllipseItem
@@ -286,37 +286,49 @@ class NodeCanvas(QGraphicsView):
             super().mouseReleaseEvent(event)
     
     def contextMenuEvent(self, event):
-        """Right-click menu για προσθήκη nodes"""
+        """Right-click menu για προσθήκη nodes - ΔΥΝΑΜΙΚΟ από registry!"""
+        from src.core.registry import NodeRegistry
+        
         menu = QMenu(self)
         
-        # Input nodes
-        input_menu = menu.addMenu("📥 Input")
-        input_menu.addAction("Image Drop", lambda: self._add_node_at_cursor("ImageDrop", event))
-        input_menu.addAction("Folder Scan", lambda: self._add_node_at_cursor("FolderScan", event))
+        # Πάρε όλες τις κατηγορίες από το registry
+        categories = NodeRegistry.get_categories()
         
-        # Filter nodes (TODO)
-        filter_menu = menu.addMenu("🎨 Filters")
-        filter_menu.addAction("Resize (coming soon)")
-        filter_menu.addAction("Crop (coming soon)")
+        # Emojis για κάθε κατηγορία (lowercase keys!)
+        category_icons = {
+            "input": "📥",
+            "filter": "🎨",
+            "condition": "🔀",
+            "output": "📤",
+        }
         
-        # Output nodes (TODO)
-        output_menu = menu.addMenu("📤 Output")
-        output_menu.addAction("Save to Folder (coming soon)")
+        # Δημιούργησε submenu για κάθε κατηγορία
+        for category in sorted(categories):
+            icon = category_icons.get(category, "📦")
+            # Display με title case (input → Input)
+            submenu = menu.addMenu(f"{icon} {category.title()}")
+            
+            # Πρόσθεσε τα nodes αυτής της κατηγορίας
+            nodes = NodeRegistry.get_by_category(category)
+            for node_name, node_class in nodes.items():
+                # Χρησιμοποιούμε ui_name για display, name για internal
+                submenu.addAction(
+                    node_class.ui_name,  # Display name στο menu
+                    lambda checked=False, nc=node_class: self._add_node_at_cursor(nc, event)
+                )
+        
+        # Αν δεν υπάρχουν nodes, δείξε μήνυμα
+        if not categories:
+            menu.addAction("(No nodes found - run discover first)")
         
         menu.exec(event.globalPos())
     
-    def _add_node_at_cursor(self, node_type: str, event):
+    def _add_node_at_cursor(self, node_class, event):
         """Προσθέτει node στη θέση του cursor"""
         pos = self.mapToScene(event.pos())
         
-        # Import εδώ για να αποφύγουμε circular imports
-        from src.nodes.input import ImageDropNode, FolderScanNode
-        
-        if node_type == "ImageDrop":
-            node = ImageDropNode()
-        elif node_type == "FolderScan":
-            node = FolderScanNode()
-        else:
-            return
+        # Δημιούργησε instance του node
+        node = node_class()
         
         self.add_node(node, pos.x(), pos.y())
+

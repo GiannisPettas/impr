@@ -22,6 +22,12 @@ from src.ui.main_window import MainWindow
 def main():
     """Η κύρια συνάρτηση που τρέχει την εφαρμογή"""
     
+    # === Node Discovery ===
+    # Πρώτα σκανάρουμε τους φακέλους για nodes
+    from src.core.registry import NodeRegistry
+    NodeRegistry.discover("src.nodes")   # Built-in nodes
+    # NodeRegistry.discover("plugins")   # User plugins (TODO)
+    
     # Κάθε Qt app χρειάζεται ένα QApplication object
     # Αυτό διαχειρίζεται settings, event loop, κλπ
     app = QApplication(sys.argv)

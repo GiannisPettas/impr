@@ -74,14 +74,18 @@ class BaseNode:
     
     Attributes:
         node_id: Μοναδικό ID (auto-generated)
-        name: Display name
+        name: Unique identifier (lowercase, no spaces, a-z 0-9 _ only)
+        ui_name: Display name στο UI
+        description: Περιγραφή για help/tooltips
         category: Κατηγορία (Input, Filter, Output, κλπ)
         x, y: Position στο canvas
     """
     
     # Override αυτά στα subclasses
-    name: str = "Base Node"
-    category: str = "General"
+    name: str = "base_node"           # Unique ID: lowercase, no spaces
+    ui_name: str = "Base Node"        # Display name για UI
+    description: str = ""              # Help text
+    category: str = "general"          # lowercase: input, filter, output, etc.
     
     def __init__(self):
         # Μοναδικό ID για κάθε instance
