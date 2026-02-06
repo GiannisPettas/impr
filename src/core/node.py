@@ -17,12 +17,12 @@ import uuid
 
 
 class PortType(Enum):
-    """Τύποι δεδομένων που μπορεί να μεταφέρει ένα port"""
-    IMAGE = "image"       # Pillow Image object
-    TEXT = "text"         # String
-    NUMBER = "number"     # int ή float
-    PATH = "path"         # File/folder path
-    ANY = "any"           # Οτιδήποτε (για flexible nodes)
+    """Τύποι δεδομένων που μπορεί να μεταφέρει ένα port (πάντα list)"""
+    IMAGE = "image"       # list[PIL.Image]
+    TEXT = "text"         # list[str]
+    NUMBER = "number"     # list[int | float]
+    PATH = "path"         # list[Path]
+    ANY = "any"           # list[Any]
 
 
 @dataclass
@@ -31,12 +31,12 @@ class Port:
     Ένα σημείο σύνδεσης πάνω σε έναν κόμβο.
     
     Παράδειγμα: Ένα ResizeNode μπορεί να έχει:
-    - Input port: "image" (τύπου IMAGE)
-    - Output port: "resized" (τύπου IMAGE)
+    - Input port: "images" (τύπου IMAGE → list[PIL.Image])
+    - Output port: "resized" (τύπου IMAGE → list[PIL.Image])
     
     Attributes:
         name: Όνομα του port (εμφανίζεται στο UI)
-        port_type: Τι τύπο δεδομένων δέχεται/στέλνει
+        port_type: Τι τύπο δεδομένων δέχεται/στέλνει (πάντα list)
         is_input: True = δέχεται δεδομένα, False = στέλνει
     """
     name: str

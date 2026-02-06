@@ -33,6 +33,7 @@ from PySide6.QtGui import (
     QPainter,
     QWheelEvent,
     QMouseEvent,
+    QFont,
 )
 
 
@@ -81,6 +82,7 @@ class NodeWidget(QGraphicsRectItem):
         self.setFlag(QGraphicsRectItem.GraphicsItemFlag.ItemIsMovable)
         self.setFlag(QGraphicsRectItem.GraphicsItemFlag.ItemIsSelectable)
         self.setFlag(QGraphicsRectItem.GraphicsItemFlag.ItemSendsGeometryChanges)
+        self.setFlag(QGraphicsRectItem.GraphicsItemFlag.ItemClipsChildrenToShape, False)
         
         # Styling
         color = self.CATEGORY_COLORS.get(node.category, self.CATEGORY_COLORS["general"])
@@ -100,12 +102,14 @@ class NodeWidget(QGraphicsRectItem):
         header = QGraphicsRectItem(0, 0, self.WIDTH, self.HEADER_HEIGHT, self)
         header.setBrush(QBrush(color))
         header.setPen(QPen(Qt.PenStyle.NoPen))
+        header.setZValue(0)
         
-        # Το κείμενο
-        label = QGraphicsTextItem(text, self)
-        label.setDefaultTextColor(QColor("white"))
-        # Κεντράρισμα
-        label.setPos(10, 5)
+
+        self.header_label = QGraphicsTextItem(text, header)  # parent = header
+        self.header_label.setDefaultTextColor(QColor("white"))
+        self.header_label.setFont(QFont("Arial", 12))
+        self.header_label.setPos(10, 3)
+        self.header_label.setZValue(1)
     
     def _create_ports(self):
         """Δημιουργεί τα port circles"""
@@ -134,11 +138,11 @@ class NodeWidget(QGraphicsRectItem):
         
         # Χρώμα ανάλογα με τον τύπο
         port_colors = {
-            "image": QColor("#ff9999"),
-            "text": QColor("#99ff99"),
-            "number": QColor("#9999ff"),
-            "path": QColor("#ffff99"),
-            "any": QColor("#ffffff"),
+            "image": QColor("#ff9999"),   # Ροζ
+            "text": QColor("#99ff99"),    # Πράσινο
+            "number": QColor("#9999ff"),  # Μπλε
+            "path": QColor("#ffff99"),    # Κίτρινο
+            "any": QColor("#ffffff"),     # Άσπρο
         }
         color = port_colors.get(port.port_type.value, QColor("#ffffff"))
         circle.setBrush(QBrush(color))

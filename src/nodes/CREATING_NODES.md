@@ -6,7 +6,7 @@
 
 ## Quick Start
 
-Κάθε node = 1 αρχείο Python. Βάλ' το στο `src/nodes/` ή `plugins/`.
+Κάθε node = 1 αρχείο Python. Βάλ' το στο `src/nodes/`
 
 ```python
 from src.core.node import BaseNode, Port, PortType
